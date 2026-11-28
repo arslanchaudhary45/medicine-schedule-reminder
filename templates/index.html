@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="stats">
+  <div class="stat"><div class="label">Medicines</div><div class="value">{{ stats.total }}</div></div>
+  <div class="stat"><div class="label">Active today</div><div class="value">{{ stats.active }}</div></div>
+  <div class="stat"><div class="label">Taken today</div><div class="value green">{{ stats.taken_today }}</div></div>
+  <div class="stat"><div class="label">Due now</div><div class="value {{ 'red' if stats.due else '' }}">{{ stats.due }}</div></div>
+  <div class="stat"><div class="label">Overdue</div><div class="value {{ 'red' if stats.overdue else '' }}">{{ stats.overdue }}</div></div>
+</div>
+
+{% if schedule %}
+<div class="card">
+  <h2>Today's schedule — {{ today }} (now {{ now }})</h2>
+  <table>
+    <thead><tr><th>Time</th><th>Medicine</th><th>Status</th><th>Actions</th></tr></thead>
+    <tbody>
+      {% for row in schedule %}
+      <tr>
+        <td><strong>{{ row.time }}</strong></td>
+        <td>{{ row.name }}<br><span class="help">{{ row.dosage }}</span></td>
+        <td><span class="badge {{ row.badge }}">{{ row.status }}</span></td>
+        <td>
+          {% if not row.taken %}
+          <form class="inline" method="post" action="{{ url_for('take', medicine_id=row.medicine_id, dose_time=row.time) }}">
+            <button class="btn small" type="submit">Mark taken</button>
+          </form>
+          {% else %}
+          <form class="inline" method="post" action="{{ url_for('untake', medicine_id=row.medicine_id, dose_time=row.time) }}">
+            <button class="btn small secondary" type="submit">Undo</button>
+          </form>
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <p class="help">A dose is &ldquo;Due now&rdquo; in the hour before its time and &ldquo;Overdue&rdquo; once its time has passed untaken.</p>
+</div>
+{% else %}
+<div class="card"><h2>Today's schedule</h2><p class="empty">No doses scheduled for today.</p></div>
+{% endif %}
+
+<div class="card">
+  <h2>Add a medicine</h2>
+  <form method="post" action="{{ url_for('add') }}">
+    <div class="form-row">
+      <div class="field">
+        <label for="name">Medicine name</label>
+        <input type="text" id="name" name="name" placeholder="e.g. Paracetamol" required>
+      </div>
+      <div class="field">
+        <label for="dosage">Dosage</label>
+        <input type="text" id="dosage" name="dosage" placeholder="e.g. 500 mg" required>
+      </div>
+      <div class="field">
+        <label for="time1">Dose time 1 (HH:MM)</label>
+        <input type="time" id="time1" name="time" required>
+      </div>
+      <div class="field">
+        <label for="time2">Dose time 2 (optional)</label>
+        <input type="time" id="time2" name="time">
+      </div>
+      <div class="field">
+        <label for="time3">Dose time 3 (optional)</label>
+        <input type="time" id="time3" name="time">
+      </div>
+      <div class="field">
+        <label for="start">Start date (blank = today)</label>
+        <input type="date" id="start" name="start">
+      </div>
+      <div class="field">
+        <label for="end">End date (blank = ongoing)</label>
+        <input type="date" id="end" name="end">
+      </div>
+      <div class="field">
+        <label for="notes">Notes (optional)</label>
+        <input type="text" id="notes" name="notes" placeholder="e.g. Take with food">
+      </div>
+    </div>
+    <button class="btn" type="submit">Add medicine</button>
+  </form>
+</div>
+
+<div class="card">
+  <h2>Medicines</h2>
+  {% if medicines %}
+  <table>
+    <thead><tr><th>Medicine</th><th>Times</th><th>Course</th><th>Adherence (7 days)</th><th>Actions</th></tr></thead>
+    <tbody>
+      {% for m in medicines %}
+      <tr>
+        <td><strong>{{ m.name }}</strong> — {{ m.dosage }}{% if m.notes %}<br><span class="help">{{ m.notes }}</span>{% endif %}<br><span class="help">#{{ m.id }}</span></td>
+        <td>{{ m.times | join(', ') }}</td>
+        <td>{{ m.start_date }} to {{ m.end_date or 'ongoing' }}</td>
+        <td>{{ adherence[m.id].taken }}/{{ adherence[m.id].scheduled }} ({{ adherence[m.id].percent }}%)</td>
+        <td>
+          <div class="btn-row">
+            <a class="btn small secondary" href="{{ url_for('edit_form', medicine_id=m.id) }}">Edit</a>
+            <form class="inline" method="post" action="{{ url_for('delete', medicine_id=m.id) }}">
+              <button class="btn small danger" type="submit" data-confirm="Delete medicine '{{ m.name }}'?">Delete</button>
+            </form>
+          </div>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="empty">No medicines yet. Add your first medicine above.</p>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,31 @@
+[
+  {
+    "id": 1,
+    "name": "Paracetamol",
+    "dosage": "500 mg",
+    "times": [
+      "08:00",
+      "20:00"
+    ],
+    "start_date": "2026-11-25",
+    "end_date": null,
+    "notes": "Take with food",
+    "taken": {
+      "2026-11-27": [
+        "08:00"
+      ]
+    }
+  },
+  {
+    "id": 2,
+    "name": "Vitamin D",
+    "dosage": "1000 IU",
+    "times": [
+      "09:00"
+    ],
+    "start_date": "2026-11-27",
+    "end_date": "2026-12-27",
+    "notes": "Morning dose",
+    "taken": {}
+  }
+]

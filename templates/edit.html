@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+
+{% block title %}Edit medicine #{{ medicine.id }} — {{ app_name }}{% endblock %}
+
+{% block content %}
+<div class="card">
+  <h2>Edit medicine #{{ medicine.id }}</h2>
+  <form method="post" action="{{ url_for('edit', medicine_id=medicine.id) }}">
+    <div class="form-row">
+      <div class="field">
+        <label for="name">Medicine name</label>
+        <input type="text" id="name" name="name" value="{{ medicine.name }}" required>
+      </div>
+      <div class="field">
+        <label for="dosage">Dosage</label>
+        <input type="text" id="dosage" name="dosage" value="{{ medicine.dosage }}" required>
+      </div>
+      {% for t in medicine.times %}
+      <div class="field">
+        <label for="time{{ loop.index }}">Dose time {{ loop.index }} (HH:MM)</label>
+        <input type="time" id="time{{ loop.index }}" name="time" value="{{ t }}">
+      </div>
+      {% endfor %}
+      <div class="field">
+        <label for="time-extra">Extra dose time (optional)</label>
+        <input type="time" id="time-extra" name="time">
+      </div>
+      <div class="field">
+        <label for="start">Start date</label>
+        <input type="date" id="start" name="start" value="{{ medicine.start_date }}">
+      </div>
+      <div class="field">
+        <label for="end">End date (blank = ongoing)</label>
+        <input type="date" id="end" name="end" value="{{ medicine.end_date or '' }}">
+        <div class="help">Leave empty to remove the end date.</div>
+      </div>
+      <div class="field">
+        <label for="notes">Notes</label>
+        <input type="text" id="notes" name="notes" value="{{ medicine.notes or '' }}">
+      </div>
+    </div>
+    <div class="btn-row">
+      <button class="btn" type="submit">Save changes</button>
+      <a class="btn secondary" href="{{ url_for('index') }}">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}
